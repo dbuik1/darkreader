@@ -13,6 +13,9 @@ import {applyAppearance} from '../appearance';
 import {strings} from '../strings';
 
 import Body from './body';
+import {connectToTestServer} from './test-hooks';
+
+declare const __TEST__: boolean;
 
 const PopupBody = compose(Body as any, withState);
 
@@ -37,4 +40,8 @@ window.addEventListener('load', start);
 
 if (isFirefox) {
     fixNotClosingPopupOnNavigation();
+}
+
+if (__TEST__) {
+    connectToTestServer();
 }

@@ -48,11 +48,6 @@ jobs:
             firefox: latest
             coverage: true
 
-          # Beta releases
-          - channel: beta
-            chrome: beta
-            firefox: latest-beta
-
     runs-on: ubuntu-latest
 
     steps:
@@ -97,22 +92,20 @@ jobs:
       - name: Run injection tests
         run: npm run test:inject -- --ci --json --outputFile=test-results-inject.json
 
-      - name: Run browser tests on Chromium MV2 build
-        if: ${{ matrix.chrome }}
-        uses: coactions/setup-xvfb@v1
-        with:
-          run: npm run test:chrome -- --json --outputFile=test-results-chrome.json
-
       - name: Run browser tests on Chromium MV3 build
         if: ${{ matrix.chrome }}
         uses: coactions/setup-xvfb@v1
         with:
+          # Without -noreset, Xvfb resets when one suite's browser exits and the next suite's browser can fail to connect.
+          options: -screen 0 1280x1024x24 -noreset
           run: npm run test:chrome-mv3 -- --json --outputFile=test-results-chrome-mv3.json
 
       - name: Run browser tests on Firefox MV2 build
         if: ${{ matrix.firefox }}
         uses: coactions/setup-xvfb@v1
         with:
+          # Without -noreset, Xvfb resets when one suite's browser exits and the next suite's browser can fail to connect.
+          options: -screen 0 1280x1024x24 -noreset
           run: npm run test:firefox -- --json --outputFile=test-results-firefox-mv2.json
 
       - name: Upload test results

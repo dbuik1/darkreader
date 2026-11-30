@@ -11,6 +11,13 @@ const CORS_SERVER_PORT = 8892;
 const FIREFOX_DEVTOOLS_PORT = 8893;
 const POPUP_TEST_PORT = 8894;
 
+// GitHub's Ubuntu runners block the user namespaces Chromium's sandbox needs,
+// so Chromium exits at launch there unless the sandbox is off.
+const chromiumArgs = [
+    '--show-component-extension-options',
+    ...(process.env.CI ? ['--no-sandbox'] : []),
+];
+
 export default class CustomJestEnvironment extends TestEnvironment {
     /** @type {() => void} */
     extensionStartListeners = [];
@@ -36,6 +43,9 @@ export default class CustomJestEnvironment extends TestEnvironment {
         const results1 = await Promise.all(promises1);
         this.messageServer = results1[0];
         this.browser = results1[1];
+        // Tests drive the popup and DevTools pages, which the extension opens
+        // on start-up, so they must be connected before any test runs.
+        await Promise.all([this.popupConnected, this.devToolsConnected]);
 
         promises2.push(
             this.createTestPage(),
@@ -91,9 +101,7 @@ export default class CustomJestEnvironment extends TestEnvironment {
         // Explanation of these options:
         // https://pptr.dev/guides/chrome-extensions
         return await launch({
-            args: [
-                '--show-component-extension-options',
-            ],
+            args: chromiumArgs,
             enableExtensions: [extensionDir],
             executablePath,
             headless: false,
@@ -113,9 +121,7 @@ export default class CustomJestEnvironment extends TestEnvironment {
             console.error(e);
         }
         return await launch({
-            args: [
-                '--show-component-extension-options',
-            ],
+            args: chromiumArgs,
             enableExtensions: [extensionDir],
             executablePath,
             headless: false,
@@ -311,6 +317,11 @@ export default class CustomJestEnvironment extends TestEnvironment {
     async createMessageServer() {
         const awaitForEvent = this.awaitForEvent.bind(this);
 
+        let onPopupConnected;
+        let onDevToolsConnected;
+        this.popupConnected = new Promise((resolve) => onPopupConnected = resolve);
+        this.devToolsConnected = new Promise((resolve) => onDevToolsConnected = resolve);
+
         return new Promise((resolve) => {
             const wsServer = new WebSocketServer({port: POPUP_TEST_PORT});
             let backgroundSocket = null;
@@ -336,10 +347,12 @@ export default class CustomJestEnvironment extends TestEnvironment {
                     } else if (message.id === null && message.data && message.data.type === 'devtools') {
                         ws.on('close', () => devToolsSocket = null);
                         devToolsSocket = ws;
+                        onDevToolsConnected();
                         this.onPageEventResponse(message.data.uuid);
                     } else if (message.id === null && message.data && message.data.type === 'popup') {
                         ws.on('close', () => popupSockets.delete(ws));
                         popupSockets.add(ws);
+                        onPopupConnected();
                         this.onPageEventResponse(message.data.uuid);
                     } else if (message.id === null && message.data && message.data.type === 'page') {
                         if (message.data.message === 'page-ready' && message.data.uuid === 'ready-/') {
@@ -456,12 +469,12 @@ export default class CustomJestEnvironment extends TestEnvironment {
 
         // Note: this.browser.close() will close all tabs, so no need to close them
         // explicitly
-        promises.push([
+        promises.push(
             this.testServer?.close(),
             this.corsServer?.close(),
             this.messageServer?.close(),
             this.browser?.close(),
-        ]);
+        );
         await Promise.all(promises);
     }
 }
