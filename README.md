@@ -45,7 +45,7 @@ Open the terminal in the root folder and run:
 - `npm install`
 - `npm run build` or `npm run build [-- flags]`
 
-This will create a `build/release/darkreader-chrome.zip` file for use in a Chromium-based browser and a `build/release/darkreader-firefox.xpi` file for use in Firefox.
+This creates `build/release/nocturne-chrome-mv3-<version>.zip` for Chromium-based browsers and `build/release/nocturne-firefox-<version>.xpi` for Firefox. Each archive includes the `LICENSE` file.
 
 You can customize the build process by passing flags to build script. To see all flags, run `npm run build -- --help`.
 

@@ -4,10 +4,10 @@ import fs from 'node:fs';
 
 import yazl from 'yazl';
 
-import {getDestDir} from './paths.js';
+import {absolutePath, getDestDir} from './paths.js';
 import {PLATFORM} from './platform.js';
 import {createTask} from './task.js';
-import {getPaths} from './utils.js';
+import {getPaths, readJSON} from './utils.js';
 
 /**
  * @param {object} details
@@ -31,7 +31,8 @@ function archiveFiles({files, dest, cwd, date, mode}) {
 }
 
 async function archiveDirectory({dir, dest, date, mode}) {
-    const files = await getPaths(`${dir}/**/*.*`);
+    // License files have no extension and must be in the archive.
+    const files = await getPaths(`${dir}/**/*`);
     await archiveFiles({files, dest, cwd: dir, date, mode});
 }
 
@@ -53,7 +54,7 @@ async function zip({platforms, debug, version}) {
     if (debug) {
         throw new Error('zip task does not support debug builds');
     }
-    version = version ? `-${version}` : '';
+    version = `-${version || (await readJSON(absolutePath('package.json'))).version}`;
     const releaseDir = 'build/release';
     const promises = [];
     const date = await getLastCommitTime();
@@ -64,7 +65,7 @@ async function zip({platforms, debug, version}) {
         const format = chromePlatforms.includes(platform) ? 'zip' : 'xpi';
         promises.push(archiveDirectory({
             dir: getDestDir({debug, platform}),
-            dest: `${releaseDir}/darkreader-${platform}${version}.${format}`,
+            dest: `${releaseDir}/nocturne-${platform}${version}.${format}`,
             date,
             // Reproducible builds: set permission flags on file like chmod 644 or -rw-r--r--
             // This is needed because the built file might have different flags on different systems

@@ -44,7 +44,7 @@ Credit
 Nocturne is based on Dark Reader by Alexander Shutau and Dark Reader Ltd., used under the MIT License. Nocturne is not affiliated with or endorsed by Dark Reader Ltd. Source code: https://github.com/dbuik1/darkreader
 ```
 
-**Upload:** run `npm run build`, then upload `build/release/darkreader-chrome-mv3.zip`.
+**Upload:** run `npm run build`, then upload `build/release/nocturne-chrome-mv3-<version>.zip`.
 
 **Screenshots** (1280 x 800): screenshot-1-every-site.png, screenshot-2-per-site.png, screenshot-3-settings.png
 
