@@ -72,6 +72,10 @@ export function createCopyTask(srcDir, copyEntries) {
                 }
             }
         }
+        // The MIT License requires its text to travel with every copy of the extension.
+        for (const platform of enabledPlatforms) {
+            promises.push(copyFile('LICENSE', `${getDestDir({debug, platform})}/LICENSE`));
+        }
         await Promise.all(promises);
     };
 
