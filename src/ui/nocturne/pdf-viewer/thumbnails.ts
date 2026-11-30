@@ -20,18 +20,36 @@ export function buildThumbnails(pdf: any, onPick: (pageNumber: number) => void):
     let current = 1;
     const items: HTMLLIElement[] = [];
     const drawn = new Set<number>();
+    // Bumped on every rotation, so a render started at the old angle is cancelled and never shown.
+    let generation = 0;
+    const rendering = new Set<{cancel: () => void}>();
 
     const draw = async (n: number) => {
+        const started = generation;
         drawn.add(n);
         const page = await pdf.getPage(n);
-        const base = page.getViewport({scale: 1, rotation});
+        if (started !== generation) {
+            return;
+        }
+        // The viewer's rotation adds to the page's own /Rotate, as it does for the full pages;
+        // passing it alone would replace the page's rotation.
+        const pageRotation = (page.rotate + rotation) % 360;
+        const base = page.getViewport({scale: 1, rotation: pageRotation});
         const scale = (THUMB_WIDTH / base.width) * devicePixelRatio;
-        const viewport = page.getViewport({scale, rotation});
+        const viewport = page.getViewport({scale, rotation: pageRotation});
         const canvas = document.createElement('canvas');
         canvas.width = Math.floor(viewport.width);
         canvas.height = Math.floor(viewport.height);
         const task = page.render({canvas, viewport, recordImages: true});
-        await task.promise;
+        rendering.add(task);
+        try {
+            await task.promise;
+        } finally {
+            rendering.delete(task);
+        }
+        if (started !== generation) {
+            return;
+        }
         const frame = items[n - 1].querySelector('.v-thumb__page')!;
         frame.replaceChildren(canvas);
         // pdf.js records image positions once per page, so a page the reader has already seen
@@ -43,7 +61,12 @@ export function buildThumbnails(pdf: any, onPick: (pageNumber: number) => void):
         for (const entry of entries) {
             const n = Number((entry.target as HTMLElement).dataset.page);
             if (entry.isIntersecting && !drawn.has(n)) {
-                draw(n).catch(() => drawn.delete(n));
+                const started = generation;
+                draw(n).catch(() => {
+                    if (started === generation) {
+                        drawn.delete(n);
+                    }
+                });
             }
         }
     }, {root: null, rootMargin: '400px 0px'});
@@ -92,6 +115,9 @@ export function buildThumbnails(pdf: any, onPick: (pageNumber: number) => void):
                 return;
             }
             rotation = r;
+            generation++;
+            rendering.forEach((task) => task.cancel());
+            rendering.clear();
             drawn.clear();
             items.forEach((item) => {
                 item.querySelector('.v-thumb__page')!.replaceChildren();
