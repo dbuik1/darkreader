@@ -1,7 +1,7 @@
 {
     "manifest_version": 2,
     "name": "Nocturne",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "author": "dbuik1, based on Dark Reader by Alexander Shutau",
     "description": "__MSG_extension_description__",
     "default_locale": "en",
