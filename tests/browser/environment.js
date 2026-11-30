@@ -11,6 +11,13 @@ const CORS_SERVER_PORT = 8892;
 const FIREFOX_DEVTOOLS_PORT = 8893;
 const POPUP_TEST_PORT = 8894;
 
+// GitHub's Ubuntu runners block the user namespaces Chromium's sandbox needs,
+// so Chromium exits at launch there unless the sandbox is off.
+const chromiumArgs = [
+    '--show-component-extension-options',
+    ...(process.env.CI ? ['--no-sandbox'] : []),
+];
+
 export default class CustomJestEnvironment extends TestEnvironment {
     /** @type {() => void} */
     extensionStartListeners = [];
@@ -91,9 +98,7 @@ export default class CustomJestEnvironment extends TestEnvironment {
         // Explanation of these options:
         // https://pptr.dev/guides/chrome-extensions
         return await launch({
-            args: [
-                '--show-component-extension-options',
-            ],
+            args: chromiumArgs,
             enableExtensions: [extensionDir],
             executablePath,
             headless: false,
@@ -113,9 +118,7 @@ export default class CustomJestEnvironment extends TestEnvironment {
             console.error(e);
         }
         return await launch({
-            args: [
-                '--show-component-extension-options',
-            ],
+            args: chromiumArgs,
             enableExtensions: [extensionDir],
             executablePath,
             headless: false,
