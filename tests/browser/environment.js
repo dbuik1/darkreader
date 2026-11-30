@@ -43,6 +43,9 @@ export default class CustomJestEnvironment extends TestEnvironment {
         const results1 = await Promise.all(promises1);
         this.messageServer = results1[0];
         this.browser = results1[1];
+        // Tests drive the popup and DevTools pages, which the extension opens
+        // on start-up, so they must be connected before any test runs.
+        await Promise.all([this.popupConnected, this.devToolsConnected]);
 
         promises2.push(
             this.createTestPage(),
@@ -314,6 +317,11 @@ export default class CustomJestEnvironment extends TestEnvironment {
     async createMessageServer() {
         const awaitForEvent = this.awaitForEvent.bind(this);
 
+        let onPopupConnected;
+        let onDevToolsConnected;
+        this.popupConnected = new Promise((resolve) => onPopupConnected = resolve);
+        this.devToolsConnected = new Promise((resolve) => onDevToolsConnected = resolve);
+
         return new Promise((resolve) => {
             const wsServer = new WebSocketServer({port: POPUP_TEST_PORT});
             let backgroundSocket = null;
@@ -339,10 +347,12 @@ export default class CustomJestEnvironment extends TestEnvironment {
                     } else if (message.id === null && message.data && message.data.type === 'devtools') {
                         ws.on('close', () => devToolsSocket = null);
                         devToolsSocket = ws;
+                        onDevToolsConnected();
                         this.onPageEventResponse(message.data.uuid);
                     } else if (message.id === null && message.data && message.data.type === 'popup') {
                         ws.on('close', () => popupSockets.delete(ws));
                         popupSockets.add(ws);
+                        onPopupConnected();
                         this.onPageEventResponse(message.data.uuid);
                     } else if (message.id === null && message.data && message.data.type === 'page') {
                         if (message.data.message === 'page-ready' && message.data.uuid === 'ready-/') {

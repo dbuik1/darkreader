@@ -46,9 +46,22 @@ if (__TEST__) {
         const respond = (message: {id: number; data?: string | boolean; error?: string}) => socket.send(JSON.stringify(message));
         const message: {type: string; id: number; data: string} = JSON.parse(e.data);
         const {type, id, data} = message;
+        // The editor renders only after the page has its data, which may be
+        // after the test socket connects
+        const withEditor = (callback: (textarea: HTMLTextAreaElement, buttonReset: HTMLButtonElement, buttonApply: HTMLButtonElement) => void) => {
+            const textarea: HTMLTextAreaElement | null = document.querySelector('.config-editor textarea.editor');
+            if (!textarea) {
+                requestIdleCallback(() => withEditor(callback), {timeout: 500});
+                return;
+            }
+            const [buttonReset, buttonApply] = document.querySelectorAll<HTMLButtonElement>('.config-editor .buttons button');
+            try {
+                callback(textarea, buttonReset, buttonApply);
+            } catch (err) {
+                respond({id, error: String(err)});
+            }
+        };
         try {
-            const textarea: HTMLTextAreaElement = document.querySelector('.config-editor textarea.editor')!;
-            const [buttonReset, buttonApply] = document.querySelectorAll('.config-editor .buttons button');
             switch (type) {
                 case 'devtools-click': {
                     let attempts = 4;
@@ -87,14 +100,18 @@ if (__TEST__) {
                     break;
                 }
                 case 'devtools-paste':
-                    textarea.value = data;
-                    (buttonApply as HTMLButtonElement).click();
-                    respond({id});
+                    withEditor((textarea, _, buttonApply) => {
+                        textarea.value = data;
+                        buttonApply.click();
+                        respond({id});
+                    });
                     break;
                 case 'devtools-reset':
-                    respond({id});
-                    (buttonReset as HTMLButtonElement).click();
-                    (document.querySelector('button.message-box__button-ok') as HTMLButtonElement).click();
+                    withEditor((_, buttonReset) => {
+                        respond({id});
+                        buttonReset.click();
+                        (document.querySelector('button.message-box__button-ok') as HTMLButtonElement).click();
+                    });
                     break;
             }
         } catch (err) {
