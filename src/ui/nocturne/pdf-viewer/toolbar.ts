@@ -284,7 +284,8 @@ export function buildToolbar(title: string, getOriginalURL: () => string): Toolb
     });
     menu.addEventListener('click', (e) => {
         if ((e.target as HTMLElement).closest('.v-menu__item')) {
-            closeMenu(false);
+            // An action that moved focus on purpose, such as opening a dialog, keeps it there.
+            closeMenu(menu.contains(document.activeElement));
         }
     });
     document.addEventListener('pointerdown', (e) => {

@@ -212,6 +212,14 @@ async function start() {
         }
     }
 
+    // A sheet over the pages closes once the reader picks from it. Focus that was inside it moves
+    // to the button that opens it rather than staying on a hidden element.
+    function closeOverlayPanel() {
+        if (panel.isOverlay()) {
+            setPanel(false, panel.element.contains(document.activeElement));
+        }
+    }
+
     if (!fileURL) {
         showMessage(container, s.noFile, false);
         return;
@@ -291,9 +299,7 @@ async function start() {
 
     const goToPage = (n: number) => {
         pdfViewer.currentPageNumber = Math.min(Math.max(1, n), pdfViewer.pagesCount);
-        if (panel.isOverlay()) {
-            setPanel(false);
-        }
+        closeOverlayPanel();
     };
 
     const zoomStep = (direction: 1 | -1) => {
@@ -412,7 +418,7 @@ async function start() {
             pdfViewer.nextPage();
         }
     });
-    matchMedia('(max-width: 720px)').addEventListener('change', () => setPanel(false));
+    matchMedia('(max-width: 720px)').addEventListener('change', () => setPanel(false, panel.element.contains(document.activeElement)));
 
     setPanel(readPanelPreference() && !panel.isOverlay());
 
@@ -454,9 +460,7 @@ async function start() {
         } else {
             pdfViewer.currentPageNumber = page;
         }
-        if (panel.isOverlay()) {
-            setPanel(false);
-        }
+        closeOverlayPanel();
     });
     panel.fill(thumbnails.element, outline.element);
     thumbnails.setCurrent(pdfViewer.currentPageNumber || 1);
