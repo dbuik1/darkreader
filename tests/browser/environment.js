@@ -459,12 +459,12 @@ export default class CustomJestEnvironment extends TestEnvironment {
 
         // Note: this.browser.close() will close all tabs, so no need to close them
         // explicitly
-        promises.push([
+        promises.push(
             this.testServer?.close(),
             this.corsServer?.close(),
             this.messageServer?.close(),
             this.browser?.close(),
-        ]);
+        );
         await Promise.all(promises);
     }
 }
