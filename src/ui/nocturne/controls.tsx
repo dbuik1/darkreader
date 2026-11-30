@@ -31,6 +31,7 @@ export function Switch(props: SwitchProps) {
             <input
                 class="n-switch__input"
                 type="checkbox"
+                name={props.name}
                 role="switch"
                 disabled={props.disabled ? true : null}
                 aria-describedby={hintId}
