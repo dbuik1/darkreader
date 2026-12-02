@@ -1,0 +1,4 @@
+David's fork is github.com/dbuik1/darkreader (saved to the project). David requires that Dark Reader is credited properly everywhere, with the MIT License kept in its correct wording and formatting.
+
+**Why:** the fork is built on Dark Reader's work; David treats correct credit as a key requirement.
+**How to apply:** never edit LICENSE (upstream text: "MIT License / Copyright (c) 2026 Dark Reader Ltd. / All rights reserved." + standard MIT text); check it with `cmp` against upstream after every upstream merge. README opens with a fork notice naming Dark Reader, Alexander Shutau, Dark Reader Ltd. and contributors, and stating non-affiliation. When the fork is renamed, add the same credit to the extension's About/popup and its store listing; never use the "Dark Reader" name or mascot for the fork. Also keep src/ui/assets/fonts/LICENSE.txt. PRs go to dbuik1/darkreader main, never upstream. Related: [[dark-mode-extension-direction]]

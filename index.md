@@ -1,0 +1,13 @@
+# Dark mode extension
+- Decision: fork Dark Reader (darkreader/darkreader) rather than build a separate extension. Fixes live in their own folders, touching upstream code minimally, to keep upstream merges cheap.
+- Fork: dbuik1/darkreader (connected to project). First PR #1: README credit + test pages.
+- Product name: Nocturne (chosen by David).
+- Must credit Dark Reader properly: preserve upstream LICENSE ("MIT License, Copyright (c) 2026 Dark Reader Ltd.") verbatim; attribute in README, extension listing, and in-app.
+- Gaps to fill: PDFs, canvas, closed shadow DOM, images. Test pages in project files under dark-mode/. David confirmed on 2026-11-17 that the PDF viewer works in a full Chrome window.
+- Plan doc: https://claude.ai/artifact/1d3KpQJA2z27q8cjVpkjVZ
+- Gap fixes: PR #4; PDF viewer on by default: PR #6 (1.0.1 zip). Details in nocturne-gap-fixes.md
+- Store readiness + dark-by-default (PR #5, merged with #4 on 2026-11-13; store on hold, no listing slots; zip in project files): nocturne-store-readiness.md
+- Lia copy (hourly, personal account, full): lia-copy.md
+- Popup half-width bug + real-popup test recipe (PR #7, zip 1.0.2): nocturne-popup-size.md
+- PDF viewer improvements (PR #8, branch claude/project-thread-2v588k): David chose layout A (top bar and side panel) on 2026-11-17, which is what is built.
+- Latest zip: dark-mode/nocturne-release/Nocturne-1.0.3.zip = main + PR #6 (claude/project-thread-ubjoed) + PR #7 (claude/project-thread-ac5ut4) + PR #8. Until those merge, any later zip must include all three branches and use a version above 1.0.3.
